@@ -32,7 +32,9 @@ class CategoriaController extends Controller
     {
         try {
             $request->validate([
-                'nombre' => 'required|string|max:50|unique:categorias,nombre'
+                'nombre' => 'required|string|max:50|unique:categorias,nombre',
+                'descripcion' => 'nullable|string',
+                'categoria_id' => 'nullable|exists:categorias,id'
             ]);
             $categoria = Categoria::create($request->all());
             return response()->json([
@@ -47,7 +49,7 @@ class CategoriaController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(int $id)
     {
         $categoria = Categoria::find($id);
 
@@ -66,7 +68,7 @@ class CategoriaController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id)
     {
         try {
             $categoria = Categoria::find($id);
@@ -74,10 +76,14 @@ class CategoriaController extends Controller
                 return response()->json(['message' => 'Categoría no encontrada'], 404);
             }
             $request->validate([
-                'nombre' => 'required|string|max:50|unique:categorias,nombre,' . $id
+                'nombre' => 'required|string|max:50|unique:categorias,nombre,' . $id,
+                'descripcion' => 'nullable|string',
+                'categoria_id' => 'nullable|exists:categorias,id'
             ]);
             $categoria->update([
-                'nombre' => $request->nombre
+                'nombre' => $request->nombre,
+                'descripcion' => $request->descripcion,
+                'categoria_id' => $request->categoria_id
             ]);
             return response()->json([
                 'message' => 'categoría actualizada correctamente',
@@ -91,7 +97,7 @@ class CategoriaController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id): JsonResponse
+    public function destroy(int $id): JsonResponse
     {
         $categoria = Categoria::find($id);
         if (!$categoria) {

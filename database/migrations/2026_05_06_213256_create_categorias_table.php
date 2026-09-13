@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('categorias', function (Blueprint $table) {
             $table->id();
             $table->string('nombre', 50);
+            $table->text('descripcion')->nullable();
 
             $table->unsignedBigInteger('categoria_id')->nullable();
 
@@ -22,7 +23,7 @@ return new class extends Migration
             $table->foreign('categoria_id')
                 ->references('id')
                 ->on('categorias')
-                ->onDelete('cascade');
+                ->onDelete('cascade'); 
         });
     }
 

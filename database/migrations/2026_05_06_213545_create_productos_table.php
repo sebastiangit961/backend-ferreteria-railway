@@ -17,8 +17,8 @@ return new class extends Migration
             $table->foreignId('categoria_id')->constrained('categorias')->onDelete('cascade');
             $table->foreignId('marca_id')->constrained('marcas')->onDelete('cascade');
             $table->string('nombre', 150);
-            $table->string('codigo', 50)->unique();
-            $table->string('modelo', 100);
+            $table->unsignedInteger('codigo')->unique();
+            $table->string('modelo', 150);
             $table->string('color', 50);
             $table->text('descripcion');
             $table->decimal('precio', 10, 2);

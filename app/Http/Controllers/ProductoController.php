@@ -35,7 +35,11 @@ class ProductoController extends Controller
 
             $request->validate([
                 'categoria_id' => 'required|exists:categorias,id',
+                'marca_id' => 'required|exists:marcas,id',
                 'nombre' => 'required|string|max:150|unique:productos,nombre',
+                'codigo' => 'required|numeric|min:0|unique:productos,codigo',
+                'modelo' => 'required|string|max:150',
+                'color' => 'required|string|max:50',
                 'descripcion' => 'required|string',
                 'precio' => 'required|numeric|min:0',
                 'stock' => 'required|integer|min:0',
@@ -49,7 +53,6 @@ class ProductoController extends Controller
                 'message' => 'Producto creado correctamente',
                 'data' => $producto
             ], 201);
-
         } catch (\Throwable $e) {
 
             return response()->json([
@@ -62,13 +65,14 @@ class ProductoController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(int $id)
     {
         $producto = Producto::with('categoria', 'marca')->find($id);
 
         if (!$producto) {
             return response()->json([
-                'message' => 'Producto no encontrado'], 404);
+                'message' => 'Producto no encontrado'
+            ], 404);
         }
 
         return response()->json($producto);
@@ -85,7 +89,7 @@ class ProductoController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id)
     {
         try {
 
@@ -99,7 +103,11 @@ class ProductoController extends Controller
 
             $request->validate([
                 'categoria_id' => 'required|exists:categorias,id',
-                'nombre' => 'required|string|max:150|unique:productos,nombre,' . $id,
+                'marca_id' => 'required|exists:marcas,id',
+                'nombre' => 'required|string|max:150',
+                'codigo' => 'required|numeric|min:0',
+                'modelo' => 'required|string|max:150',
+                'color' => 'required|string|max:50',
                 'descripcion' => 'required|string',
                 'precio' => 'required|numeric|min:0',
                 'stock' => 'required|integer|min:0',
@@ -109,7 +117,11 @@ class ProductoController extends Controller
 
             $producto->update([
                 'categoria_id' => $request->categoria_id,
+                'marca_id' =>$request->marca_id,
                 'nombre' => $request->nombre,
+                'codigo' => $request->codigo,
+                'modelo' => $request->modelo,
+                'color' => $request->color,
                 'descripcion' => $request->descripcion,
                 'precio' => $request->precio,
                 'stock' => $request->stock,
@@ -121,7 +133,6 @@ class ProductoController extends Controller
                 'message' => 'Producto actualizado correctamente',
                 'data' => $producto
             ], 200);
-
         } catch (\Throwable $e) {
 
             return response()->json([
