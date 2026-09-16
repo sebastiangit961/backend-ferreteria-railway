@@ -11,6 +11,7 @@ return response()->json(['mensaje' => 'Hola Mundo']);
 
 Route::get('/categorias' , [CategoriaController::class, 'index']);
 Route::post('/categorias' , [CategoriaController::class, 'store']);
+Route::get('/categorias/padre', [CategoriaController::class, 'padres']);
 Route::put('/categorias/{id}', [CategoriaController::class, 'update']);
 Route::get('/categorias/{id}', [CategoriaController::class, 'show']);
 Route::delete('/categorias/{id}', [CategoriaController::class, 'destroy']);

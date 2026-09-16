@@ -39,7 +39,7 @@ class MarcaController extends Controller
         }
     }
 
-    public function show($id): JsonResponse
+    public function show(int $id): JsonResponse
     {
         $marca = Marca::find($id);
 
@@ -52,7 +52,7 @@ class MarcaController extends Controller
         return response()->json($marca);
     }
 
-    public function update(Request $request, $id): JsonResponse
+    public function update(Request $request, int $id): JsonResponse
     {
         try {
 
@@ -86,7 +86,7 @@ class MarcaController extends Controller
         }
     }
 
-    public function destroy($id): JsonResponse
+    public function destroy(int $id): JsonResponse
     {
         $marca = Marca::find($id);
 

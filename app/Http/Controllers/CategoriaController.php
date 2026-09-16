@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\categoria;
+use App\Models\Categoria;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -13,7 +13,7 @@ class CategoriaController extends Controller
      */
     public function index()
     {
-        $categoria = categoria::all();
+        $categoria = Categoria::all();
         return response()->json($categoria);
     }
 
@@ -33,8 +33,7 @@ class CategoriaController extends Controller
         try {
             $request->validate([
                 'nombre' => 'required|string|max:50|unique:categorias,nombre',
-                'descripcion' => 'nullable|string',
-                'categoria_id' => 'nullable|exists:categorias,id'
+                'parent_id' => 'nullable|exists:categorias,id'
             ]);
             $categoria = Categoria::create($request->all());
             return response()->json([
@@ -44,6 +43,13 @@ class CategoriaController extends Controller
         } catch (\Throwable $e) {
             return response()->json($e->getMessage(), 500);
         }
+    }
+
+    public function padres()
+    {
+        return response()->json(
+            Categoria::whereNull('parent_id')->get()
+        );
     }
 
     /**
@@ -77,13 +83,11 @@ class CategoriaController extends Controller
             }
             $request->validate([
                 'nombre' => 'required|string|max:50|unique:categorias,nombre,' . $id,
-                'descripcion' => 'nullable|string',
-                'categoria_id' => 'nullable|exists:categorias,id'
+                'parent_id' => 'nullable|exists:categorias,id'
             ]);
             $categoria->update([
                 'nombre' => $request->nombre,
-                'descripcion' => $request->descripcion,
-                'categoria_id' => $request->categoria_id
+                'parent_id' => $request->parent_id
             ]);
             return response()->json([
                 'message' => 'categoría actualizada correctamente',
