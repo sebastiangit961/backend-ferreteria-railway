@@ -5,17 +5,51 @@ namespace App\Http\Controllers;
 use App\Models\Producto;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use App\Models\Categoria;
 
 class ProductoController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $productos = Producto::with('categoria', 'marca')->get();
+        $query = Producto::with('categoria', 'marca');
 
-        return response()->json($productos);
+        if ($request->filled('search')) {
+            $query->where('nombre', 'like', '%' . $request->search . '%');
+        }
+
+        if ($request->filled('estado')) {
+            $query->where('estado', $request->estado);
+        }
+
+        if ($request->filled('categoria_id')) {
+            $ids = Categoria::where('id', $request->categoria_id)
+                ->orWhere('parent_id', $request->categoria_id)
+                ->pluck('id');
+            $query->whereIn('categoria_id', $ids);
+        }
+
+        if ($request->filled('marca_id')) {
+            $query->where('marca_id', $request->marca_id);
+        }
+
+        if ($request->filled('precio_min')) {
+            $query->where('precio', '>=', $request->precio_min);
+        }
+
+        if ($request->filled('precio_max')) {
+            $query->where('precio', '<=', $request->precio_max);
+        }
+
+        match ($request->orden) {
+            'precio_asc'  => $query->orderBy('precio', 'asc'),
+            'precio_desc' => $query->orderBy('precio', 'desc'),
+            default       => $query->orderBy('id', 'desc'),
+        };
+
+        return response()->json($query->get());
     }
 
     /**
@@ -60,6 +94,11 @@ class ProductoController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
+
+    protected function casts(): array
+    {
+        return ['precio' => 'float', 'stock' => 'integer'];
     }
 
     /**
@@ -117,7 +156,7 @@ class ProductoController extends Controller
 
             $producto->update([
                 'categoria_id' => $request->categoria_id,
-                'marca_id' =>$request->marca_id,
+                'marca_id' => $request->marca_id,
                 'nombre' => $request->nombre,
                 'codigo' => $request->codigo,
                 'modelo' => $request->modelo,
