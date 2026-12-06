@@ -11,36 +11,22 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 
 Route::get('/categorias', [CategoriaController::class, 'index']);
-Route::get('/categorias/padre', [CategoriaController::class, 'show']);
+Route::get('/categorias/padre', [CategoriaController::class, 'padres']);
 Route::get('/categorias/{id}', [CategoriaController::class, 'show']);
+
+Route::get('/marcas', [MarcaController::class, 'index']);
+Route::get('/marcas/{id}', [MarcaController::class, 'show']);
+
+Route::get('/productos', [ProductoController::class, 'index']);
+Route::get('/productos/{id}', [ProductoController::class, 'show']);
 // --- Rutas Protegidas (Requieren Token) --- Route::middleware('auth:sanctum')->group(function () {
 // Info del usuario actual
 
-
-//rutas publicas
-
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    });
-
+    Route::get('/user', fn(Request $request) => $request->user());
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    Route::middleware('role:Administrador|Cliente')->group(function () {
-
-        Route::get('/categorias', [CategoriaController::class, 'index']);
-        Route::get('/categorias/padre', [CategoriaController::class, 'show']);
-        Route::get('/categorias/{id}', [CategoriaController::class, 'show']);
-
-        Route::get('/productos', [ProductoController::class, 'index']);
-        Route::get('/productos/{id}', [ProductoController::class, 'show']);
-
-        Route::get('/marcas', [MarcaController::class, 'index']);
-        Route::get('/marcas/{id}', [MarcaController::class, 'show']);
-    });
-
     Route::middleware('role:Administrador')->group(function () {
-
         Route::post('/categorias', [CategoriaController::class, 'store']);
         Route::put('/categorias/{id}', [CategoriaController::class, 'update']);
         Route::delete('/categorias/{id}', [CategoriaController::class, 'destroy']);
@@ -53,10 +39,4 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/marcas/{id}', [MarcaController::class, 'update']);
         Route::delete('/marcas/{id}', [MarcaController::class, 'destroy']);
     });
-
-
-
-
-
-
 });
