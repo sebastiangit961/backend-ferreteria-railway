@@ -13,12 +13,12 @@ class Categoria extends Model
 
     protected $fillable = [
         'nombre',
-        'parent_id'
+        'categoria_id',
     ];
 
     public function productos(): HasMany
     {
-        return $this->hasMany(Producto::class, 'parent_id');
+        return $this->hasMany(Producto::class, 'categoria_id');
     }
 
     // Categoria padre

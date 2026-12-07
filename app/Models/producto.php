@@ -20,6 +20,11 @@ class Producto extends Model
         'estado'
     ];
 
+    protected function casts(): array
+    {
+        return ['precio' => 'float', 'stock' => 'integer'];
+    }
+
     public function categoria()
     {
         return $this->belongsTo(Categoria::class);
