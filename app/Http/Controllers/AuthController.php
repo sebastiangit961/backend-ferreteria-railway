@@ -27,12 +27,13 @@ class AuthController extends Controller
             ]);
             // Asignar rol Cliente por defecto
             $user->assignRole('Cliente');
-            $token = $user->createToken('auth_token')->plainTextToken;
+
             return response()->json([
                 'message' => 'Usuario registrado exitosamente',
-                'access_token' => $token,
+                'access_token' => $user->createToken('auth_token')->plainTextToken,
                 'token_type' => 'Bearer',
-                'user' => $user
+                'user' => $user,
+                'role' => 'cliente',
             ], 201);
         } catch (\Exception $e) {
             return response()->json(['message' => 'Error al registrar el usuario', 'error' => $e->getMessage()], 500);
@@ -62,7 +63,7 @@ class AuthController extends Controller
             'access_token' => $token,
             'token_type' => 'Bearer',
             'user' => $user,
-            'roles' => $user->getRoleNames(), // Devolver rol para el frontend
+            'role' => $user->getRoleNames()->first(), // Devolver rol para el frontend
         ]);
     }
     /** * Cerrar sesión del usuario autenticado (revocar el token actual). */
