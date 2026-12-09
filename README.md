@@ -1,58 +1,103 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FerreteSeba - API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST de la tienda online FerreteSeba, desarrollada en Laravel. Provee el catalogo de productos (con busqueda, filtros y ordenamiento), la autenticacion por roles y el CRUD administrativo.
 
-## About Laravel
+- Backend: https://github.com/wilonchoD/api-ferreteria-laravel
+- Frontend: https://github.com/wilonchoD/ferreteSeba
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tecnologias
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.3 o superior
+- Laravel 13
+- Laravel Sanctum 4 (autenticacion por token)
+- Spatie Laravel Permission 8 (roles: Administrador y Cliente)
+- MySQL
+- Composer
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Instalacion
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Requisitos: PHP 8.3 o superior, Composer y una base de datos MySQL.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/wilonchoD/api-ferreteria-laravel.git
+cd api-ferreteria-laravel
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Configurar la conexion a la base de datos en el archivo `.env` (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) y luego:
 
-## Contributing
+```bash
+php artisan migrate --seed
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+La API queda en `http://127.0.0.1:8000/api`.
 
-## Code of Conduct
+Para reiniciar la base con los datos de ejemplo:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan migrate:fresh --seed
+```
 
-## Security Vulnerabilities
+## Endpoints
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Publicos
 
-## License
+| Metodo | Ruta | Descripcion |
+|---|---|---|
+| POST | `/register` | Registro de usuario (rol Cliente) |
+| POST | `/login` | Inicio de sesion |
+| GET | `/productos` | Listado con filtros |
+| GET | `/productos/{id}` | Detalle de un producto |
+| GET | `/marcas` y `/marcas/{id}` | Marcas |
+| GET | `/categorias`, `/categorias/padre` y `/categorias/{id}` | Categorias |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Autenticados
+
+| Metodo | Ruta | Rol |
+|---|---|---|
+| POST | `/logout` | Cualquiera |
+| GET | `/user` | Cualquiera |
+| POST, PUT, DELETE | `/productos`, `/marcas`, `/categorias` | Administrador |
+
+Las rutas protegidas requieren el header `Authorization: Bearer <token>`.
+
+### Filtros de `GET /productos`
+
+| Parametro | Ejemplo | Descripcion |
+|---|---|---|
+| `search` | `taladro` | Busqueda por nombre |
+| `categoria_id` | `3` | Filtra por categoria (incluye sus subcategorias) |
+| `marca_id` | `2` | Filtra por marca |
+| `precio_min` | `1000` | Precio minimo |
+| `precio_max` | `50000` | Precio maximo |
+| `orden` | `precio_asc` o `precio_desc` | Ordenamiento por precio |
+| `estado` | `Activo` | Estado del producto |
+
+Ejemplo:
+
+```
+GET /api/productos?search=taladro&marca_id=1&orden=precio_asc
+```
+
+## Modelo de datos
+
+- `categorias`: jerarquica, con `parent_id` para las subcategorias
+- `marcas`
+- `productos`: relacionados con una categoria y una marca
+- `users`, roles y permisos (Spatie)
+
+## Datos de ejemplo (seeders)
+
+Los seeders crean los roles, dos usuarios, marcas, categorias con subcategorias y productos con imagenes.
+
+| Rol | Email | Clave |
+|---|---|---|
+| Administrador | admin@tienda.com | password123 |
+| Cliente | cliente@tienda.com | password123 |
+
+## Autor
+
+wilonchoD
