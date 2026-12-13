@@ -2,8 +2,9 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoriaController;
-use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\MarcaController;
+use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\ProductoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 // --- Rutas Públicas --- Route::post('/register', [AuthController::class, 'register']);
@@ -26,7 +27,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', fn(Request $request) => $request->user());
     Route::post('/logout', [AuthController::class, 'logout']);
 
+     // Cliente
+    Route::post('/pedidos', [PedidoController::class, 'store']);
+    Route::get('/mis-pedidos', [PedidoController::class, 'misPedidos']);
+    Route::get('/pedidos/{id}', [PedidoController::class, 'show']);
+
+    // Administrador
     Route::middleware('role:Administrador')->group(function () {
+        Route::get('/pedidos', [PedidoController::class, 'index']);
+        Route::put('/pedidos/{id}/estado', [PedidoController::class, 'actualizarEstado']);
+
         Route::post('/categorias', [CategoriaController::class, 'store']);
         Route::put('/categorias/{id}', [CategoriaController::class, 'update']);
         Route::delete('/categorias/{id}', [CategoriaController::class, 'destroy']);
