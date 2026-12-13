@@ -17,11 +17,17 @@ class ProductoController extends Controller
         $query = Producto::with('categoria', 'marca');
 
         if ($request->filled('search')) {
-            $query->where('nombre', 'like', '%' . $request->search . '%');
+            $s = $request->search;
+            $query->where(fn($q) => $q->where('nombre', 'like', "%$s%")
+                ->orWhere('descripcion', 'like', "%$s%"));
         }
 
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);
+        }
+
+        if ($request->boolean('con_stock')) {
+            $query->where('stock', '>', 0);
         }
 
         if ($request->filled('categoria_id')) {
@@ -46,10 +52,35 @@ class ProductoController extends Controller
         match ($request->orden) {
             'precio_asc'  => $query->orderBy('precio', 'asc'),
             'precio_desc' => $query->orderBy('precio', 'desc'),
+            'nombre_asc'  => $query->orderBy('nombre', 'asc'),
+            'nombre_desc' => $query->orderBy('nombre', 'desc'),
             default       => $query->orderBy('id', 'desc'),
         };
 
+        // Con ?page=N devuelve paginado; sin page devuelve todo
+        if ($request->filled('page')) {
+            $porPagina = min((int) $request->query('per_page', 8), 50);
+            return response()->json($query->paginate($porPagina));
+        }
+
         return response()->json($query->get());
+    }
+
+    public function cambiarEstado(int $id)
+    {
+        $producto = Producto::find($id);
+
+        if (!$producto) {
+            return response()->json(['message' => 'Producto no encontrado'], 404);
+        }
+
+        $producto->update(['estado' => $producto->estado === 'Activo' ? 'Inactivo' : 'Activo']);
+        $accion = $producto->estado === 'Activo' ? 'activado' : 'desactivado';
+
+        return response()->json([
+            'message' => "Producto $accion correctamente",
+            'data' => $producto,
+        ]);
     }
 
     /**
@@ -148,7 +179,7 @@ class ProductoController extends Controller
                 'modelo' => 'required|string|max:150',
                 'color' => 'required|string|max:50',
                 'descripcion' => 'required|string',
-                'precio' => 'required|numeric|min:0',
+                'precio' => 'required|numeric|gt:0',
                 'stock' => 'required|integer|min:0',
                 'url_imagen' => 'nullable|string|max:255',
                 'estado' => 'required|in:Activo,Inactivo'
