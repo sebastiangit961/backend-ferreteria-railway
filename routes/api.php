@@ -27,7 +27,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', fn(Request $request) => $request->user());
     Route::post('/logout', [AuthController::class, 'logout']);
 
-     // Cliente
+    Route::put('/perfil/direccion', [AuthController::class, 'actualizarDireccion']);
+
+    // Cliente
     Route::post('/pedidos', [PedidoController::class, 'store']);
     Route::get('/mis-pedidos', [PedidoController::class, 'misPedidos']);
     Route::get('/pedidos/{id}', [PedidoController::class, 'show']);
@@ -44,6 +46,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/productos', [ProductoController::class, 'store']);
         Route::put('/productos/{id}', [ProductoController::class, 'update']);
         Route::delete('/productos/{id}', [ProductoController::class, 'destroy']);
+        Route::patch('/productos/{id}/estado', [ProductoController::class, 'cambiarEstado']);
 
         Route::post('/marcas', [MarcaController::class, 'store']);
         Route::put('/marcas/{id}', [MarcaController::class, 'update']);

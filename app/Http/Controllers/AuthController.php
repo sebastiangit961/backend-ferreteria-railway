@@ -37,6 +37,22 @@ class AuthController extends Controller
         ], 201);
     }
 
+    public function actualizarDireccion(Request $request)
+    {
+        $data = $request->validate([
+            'direccion_envio' => 'required|string|min:5|max:255',
+        ]);
+
+        $user = $request->user();
+        $user->direccion_envio = $data['direccion_envio'];
+        $user->save();
+
+        return response()->json([
+            'message' => 'Direccion guardada correctamente',
+            'user' => $user,
+        ]);
+    }
+
     public function login(Request $request)
     {
         $request->validate([
