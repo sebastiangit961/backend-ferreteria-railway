@@ -5,6 +5,8 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 // --- Rutas Públicas --- Route::post('/register', [AuthController::class, 'register']);
@@ -36,6 +38,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Administrador
     Route::middleware('role:Administrador')->group(function () {
+
+        Route::get('/usuarios', [UsuarioController::class, 'index']);
+        Route::get('/dashboard/resumen', [DashboardController::class, 'resumen']);
+        Route::get('/dashboard/buscar', [DashboardController::class, 'buscar']);
         Route::get('/pedidos', [PedidoController::class, 'index']);
         Route::put('/pedidos/{id}/estado', [PedidoController::class, 'actualizarEstado']);
 
